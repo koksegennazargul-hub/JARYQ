@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#315b49">
+  <meta name="description" content="JARYQ — мақалалар оқып, кітаптармен танысуға арналған электронды журнал.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>JARYQ — Электронды журнал</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+    :root{--ink:#20231f;--muted:#77796f;--paper:#f5f1e9;--card:#fffdf8;--line:#e5dfd4;--green:#315b49;--lime:#d8e6b8}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+    header{border-bottom:1px solid var(--line);background:rgba(245,241,233,.94);position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+    .top{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .logo{font:800 29px 'Playfair Display',serif;letter-spacing:2px}.logo span{color:var(--green)}
+    nav{display:flex;gap:26px;font-size:13px;font-weight:700;color:#55594f}nav a:hover{color:var(--green)}
+    .datebox{text-align:right;font-size:11px;color:var(--muted);line-height:1.5}.clock{font-size:18px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+    .hero{padding:56px 0 34px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+    .eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:700}
+    h1{font:800 clamp(42px,6vw,76px)/.98 'Playfair Display',serif;letter-spacing:-2px;margin:17px 0}
+    .hero p{color:var(--muted);line-height:1.8;max-width:510px;font-size:15px}
+    .hero-art{min-height:330px;border-radius:4px;background:linear-gradient(135deg,rgba(18,48,36,.12),rgba(18,48,36,.55)),url('https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=85') center/cover;position:relative;overflow:hidden}
+    .art-label{position:absolute;bottom:20px;left:20px;background:var(--card);padding:12px 16px;font-size:11px;letter-spacing:1px;font-weight:700}
+    .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0;display:flex;gap:18px;align-items:center;font-size:12px}
+    .ticker b{background:var(--green);color:white;padding:6px 9px;letter-spacing:1px;font-size:10px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:48px 0 20px}
+    h2{font:700 32px 'Playfair Display',serif;margin:0}.section-head p{margin:0;color:var(--muted);font-size:12px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+    .filter{border:1px solid var(--line);background:transparent;padding:9px 14px;border-radius:30px;font:600 12px 'DM Sans';cursor:pointer;color:#555}
+    .filter.active,.filter:hover{background:var(--green);border-color:var(--green);color:white}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .article{background:var(--card);border:1px solid var(--line);transition:transform .2s,box-shadow .2s;cursor:pointer;min-width:0}
+    .article:hover{transform:translateY(-4px);box-shadow:0 12px 30px #292b2010}
+    .thumb{height:190px;background-size:cover;background-position:center;position:relative}
+    .tag{position:absolute;top:13px;left:13px;background:var(--lime);padding:6px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+    .article-body{padding:19px}.meta{font-size:10px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase}
+    .article h3{font:700 22px/1.2 'Playfair Display',serif;margin:11px 0}
+    .article p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 17px}
+    .read{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.5px;display:inline-block;padding:8px 0;touch-action:manipulation}
+    .feature{margin:55px 0;background:var(--green);color:#fff;padding:34px;display:grid;grid-template-columns:1fr auto;gap:25px;align-items:center}
+    .feature h2{font-size:29px}.feature p{color:#d9e4dc;font-size:13px;line-height:1.7;max-width:650px}
+    .feature a{background:var(--lime);color:var(--ink);padding:13px 18px;font-size:12px;font-weight:700;white-space:nowrap}
+    .about{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:8px 0 60px}
+    .about p{color:var(--muted);line-height:1.8;font-size:13px}
+    footer{background:#202b25;color:#dbe2dc;padding:26px 0;font-size:11px}
+    .foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .search{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:3px;width:220px;font:12px 'DM Sans';outline:none}
+    .empty{display:none;padding:30px;text-align:center;color:var(--muted);background:var(--card);border:1px solid var(--line)}
+
+    .shop-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .book-card{background:var(--card);border:1px solid var(--line);overflow:hidden}
+    .book-cover{height:205px;background-size:cover;background-position:center;display:flex;align-items:end;justify-content:center;padding:12px;position:relative}
+    .book-cover span{display:block;width:100%;padding:10px 12px;text-align:left;background:rgba(24,35,29,.82);color:#fff;font:700 16px/1.2 'Playfair Display',serif;letter-spacing:.3px}
+    .book-info{padding:16px}
+    .book-info h3{font:700 19px 'Playfair Display',serif;margin:8px 0}
+    .book-info p{font-size:11px;color:var(--muted);margin:5px 0}
+    .arrival{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:10px;line-height:1.7;color:var(--muted)}
+    .arrival strong{color:var(--green)}
+    .book-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:8px}
+    .price{font-weight:700;font-size:16px}
+    .buy-btn{border:0;background:var(--green);color:white;padding:9px 12px;font:600 11px 'DM Sans';cursor:pointer}
+    .buy-btn:hover{background:#244536}
+    .cart-note{font-size:12px;color:var(--green);font-weight:700;min-height:18px}
+    .stock{display:inline-block;background:#e8efdf;color:#315b49;padding:4px 7px;font-size:9px;font-weight:700}
+
+    .utility-btn{border:1px solid var(--line);background:var(--card);padding:9px 12px;color:var(--green);font:600 11px 'DM Sans';cursor:pointer}
+    .shop-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+    .book-actions{display:flex;gap:6px;align-items:center}
+    .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--green);font-size:20px;cursor:pointer}
+    .icon-btn.is-favorite{background:#f8e7e7;color:#b33b4a;border-color:#f0caca}
+    .details-btn{margin-top:10px;border:0;background:transparent;color:var(--green);font:700 11px 'DM Sans';cursor:pointer;padding:4px 0}
+    .modal-backdrop{display:none;position:fixed;inset:0;background:#10171099;z-index:30;padding:20px;align-items:center;justify-content:center}
+    .modal-backdrop.open{display:flex}
+    .modal-panel{position:relative;background:var(--card);width:min(540px,100%);max-height:85vh;overflow:auto;padding:30px;border:1px solid var(--line);box-shadow:0 20px 70px #0003}
+    .modal-panel h2{margin:8px 0 20px}
+    .modal-close{position:absolute;right:15px;top:12px;border:0;background:transparent;font-size:28px;cursor:pointer;color:var(--muted)}
+    .cart-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .qty-controls{display:flex;align-items:center;gap:8px}
+    .qty-controls button{border:1px solid var(--line);background:transparent;width:25px;height:25px;cursor:pointer}
+    .cart-total{display:flex;justify-content:space-between;padding:20px 0;font-size:16px}
+    .checkout-btn{width:100%;padding:13px}
+    .modal-hint{font-size:11px;color:var(--muted);line-height:1.6}
+    .detail-line{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .detail-line strong{color:var(--green)}
+    .empty-cart{color:var(--muted);font-size:13px;padding:18px 0}
+
+
+    .extra-section{margin:52px 0}
+    .extra-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .extra-card{background:var(--card);border:1px solid var(--line);padding:18px}
+    .extra-card h3{font:700 19px 'Playfair Display',serif;margin:0 0 10px}
+    .extra-card p,.extra-card label{font-size:12px;color:var(--muted);line-height:1.65}
+    .rating-stars{display:flex;gap:5px;margin:8px 0}
+    .rating-stars button{border:0;background:transparent;font-size:23px;color:#c7b98a;cursor:pointer;padding:0}
+    .rating-stars button.selected{color:#d49a22}
+    .review-form input,.review-form textarea,.account-form input,.admin-form input,.admin-form select,.promo-input{width:100%;border:1px solid var(--line);background:var(--card);padding:10px;font:12px 'DM Sans';color:var(--ink);margin:5px 0 10px}
+    .review-item{border-top:1px solid var(--line);padding:10px 0;font-size:12px}
+    .review-item strong{color:var(--green)}
+    .pill-label{display:inline-block;background:var(--lime);padding:5px 8px;font-size:9px;font-weight:700}
+    .mini-book-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .mini-book{background:var(--card);border:1px solid var(--line);padding:13px;font-size:12px}
+    .mini-book strong{display:block;margin:5px 0}
+    .primary-action{border:0;background:var(--green);color:white;padding:10px 14px;font:700 11px 'DM Sans';cursor:pointer}
+    .secondary-action{border:1px solid var(--line);background:transparent;color:var(--green);padding:9px 12px;font:600 11px 'DM Sans';cursor:pointer}
+    .dark-mode{--ink:#edf0e9;--muted:#aeb6aa;--paper:#171d19;--card:#222b25;--line:#3a463e;--green:#9bbda6;--lime:#394b3d}
+    .dark-mode header{background:rgba(23,29,25,.94)}
+    .dark-mode .buy-btn,.dark-mode .primary-action{background:#527b61;color:white}
+    .book-preview{background:#f8f4e9;color:#272a24;padding:18px;line-height:1.8;font:14px Georgia,serif;margin:12px 0}
+    .book-preview p{color:#272a24}
+    .admin-row{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:12px}
+    .account-status{font-size:12px;color:var(--green);font-weight:700}
+    .sale-price{color:#a34b3c;font-weight:700}
+    .site-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .site-controls select{border:1px solid var(--line);background:var(--card);padding:8px;color:var(--ink)}
+    @media(max-width:760px){
+      .extra-grid{grid-template-columns:1fr}
+      .mini-book-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .extra-card{padding:14px}
+      .site-controls{width:100%}
+    }
+
+    /* Қосымша мобильді бейімдеу */
+    .shop-tools{justify-content:flex-end}
+    .book-card{min-width:0}
+    .book-info p{line-height:1.5}
+    .book-bottom{flex-wrap:wrap}
+    .book-actions{flex-wrap:wrap}
+    .utility-btn,.filter,.buy-btn,.icon-btn,.details-btn{touch-action:manipulation}
+    .modal-panel{border-radius:8px}
+    @media(max-width:600px){
+      .wrap{width:calc(100% - 24px)}
+      .top{gap:10px}
+      .top nav{gap:15px;font-size:12px}
+      .datebox{font-size:10px}
+      .clock{font-size:16px}
+      .shop-tools{width:100%;justify-content:flex-start}
+      .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .book-cover{height:155px}
+      .book-cover span{font-size:13px;padding:8px}
+      .book-info{padding:10px}
+      .book-info h3{font-size:15px;line-height:1.2}
+      .book-info p{font-size:10px}
+      .arrival{font-size:9px}
+      .price{font-size:13px}
+      .buy-btn{font-size:10px;padding:9px}
+      .icon-btn{width:32px;height:32px}
+      .book-actions{gap:5px}
+      .modal-panel{padding:23px 17px}
+      .cart-row{grid-template-columns:1fr auto;gap:8px}
+      .cart-row>strong:last-child{grid-column:1/-1;text-align:right}
+    }
+    @media(max-width:360px){
+      .shop-grid{grid-template-columns:1fr}
+      .book-cover{height:210px}
+      .shop-tools .stock{font-size:8px}
+    }
+    @media(max-width:760px){.shop-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:500px){.shop-grid{grid-template-columns:1fr 1fr}.book-cover{height:165px}.book-cover span{font-size:14px}.book-info{padding:11px}.book-info h3{font-size:16px}.buy-btn{padding:8px}}
+
+    @media(max-width:760px){.top{height:auto;min-height:72px;flex-wrap:wrap;padding:13px 0}.top nav{order:3;width:100%;overflow:auto;padding:5px 0 8px;gap:18px}.datebox{margin-left:auto}.hero{grid-template-columns:1fr;padding-top:38px}.hero-art{min-height:240px}.grid{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:1fr;gap:8px}.feature{grid-template-columns:1fr}.section-head{align-items:start;gap:12px;flex-direction:column}}
+    @media(max-width:500px){.wrap{width:min(100% - 28px,1160px)}.grid{grid-template-columns:1fr}.thumb{height:210px}.hero{gap:20px}h1{font-size:48px}.logo{font-size:25px}.search{width:100%}.section-head h2{font-size:28px}}
+
+    /* Оқылатын мақалалар терезесі */
+    .article-modal{width:min(760px,100%);max-height:90vh;overflow:auto;padding:clamp(20px,4vw,42px)}
+    .article-modal h2{font-size:clamp(26px,5vw,38px);line-height:1.18;margin:10px 34px 12px 0}
+    .article-modal .article-meta{color:var(--muted);font-size:12px;margin-bottom:22px}
+    .article-modal .article-copy{font-size:16px;line-height:1.9;color:var(--ink);overflow-wrap:anywhere}
+    .article-modal .article-copy p{margin:0 0 17px}
+    .article-modal .article-copy h3{font:700 21px 'Playfair Display',serif;margin:24px 0 10px}
+    .article-modal .article-end{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:var(--muted);font-size:12px}
+    .article-open-btn{border:0;background:transparent;padding:0;color:var(--green);font:700 11px 'DM Sans';letter-spacing:.5px;cursor:pointer}
+    .install-btn{display:none}
+    @media(max-width:600px){.grid{grid-template-columns:1fr!important;gap:14px}.thumb{height:190px}.article-body{padding:16px}.article h3{font-size:21px}.article-modal{max-height:94vh;padding:22px 17px}.article-modal .article-copy{font-size:15px;line-height:1.8}.install-btn{font-size:10px;padding:8px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#">JARYQ<span>.</span></a>
+    <nav><a href="#home" data-i18n="home">Басты бет</a><a href="#articles" data-i18n="articles">Мақалалар</a><a href="#shop" data-i18n="shop">Кітап дүкені</a><a href="#community">Оқырман</a><a href="#about" data-i18n="about">Журнал туралы</a></nav>
+    <div class="datebox"><div id="date">Күн жүктелуде...</div><div class="clock" id="clock">00:00:00</div><div class="site-controls"><select id="language-select" aria-label="Тіл"><option value="kk">ҚАЗ</option><option value="ru">РУС</option></select><button class="utility-btn install-btn" id="install-app" type="button">📲 Орнату</button><button class="utility-btn" id="theme-toggle" type="button">🌙</button><a class="utility-btn" href="#account">👤</a></div></div>
+  </div>
+</header>
+<main class="wrap" id="home">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Ой • Өмір • Шабыт</div>
+      <h1>Әлемге<br>басқа қырынан<br><span style="color:var(--green)">қара.</span></h1>
+      <p>JARYQ — қызықты идеялар, заманауи өмір, білім мен шығармашылық туралы электронды журнал. Әр күн — жаңа ойға бастар жол.</p>
+    </div>
+    <div class="hero-art"><div class="art-label">№ 01 / ЖАҢА ШЫҒАРЫЛЫМ</div></div>
+  </section>
+  <div class="ticker"><b>JARYQ ЖАҢАЛЫҚ</b><span>Оқуға, ойлануға және жаңалық ашуға арналған кеңістік.</span></div>
+  <section id="articles">
+    <div class="section-head"><div><div class="eyebrow">ОҚЫРМАНҒА АРНАЛҒАН</div><h2>Журнал беттері</h2></div><input class="search" id="search" type="search" placeholder="Мақала іздеу..."></div>
+    <div class="filters">
+      <button class="filter active" data-filter="Барлығы">Барлығы</button>
+      <button class="filter" data-filter="Өмір салты">Өмір салты</button>
+      <button class="filter" data-filter="Білім">Білім</button>
+      <button class="filter" data-filter="Шығармашылық">Шығармашылық</button>
+    </div>
+    <div class="grid" id="grid">
+      <article class="article" data-category="Өмір салты" data-title="Күнделікті әдеттердің күші">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=900&q=80')"><span class="tag">Өмір салты</span></div>
+        <div class="article-body"><div class="meta">5 минут оқу · 02.12.2026</div><h3>Күнделікті әдеттердің күші</h3><p>Кішкентай қадамдар уақыт өте келе үлкен өзгерістерге қалай айналады?</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+      <article class="article" data-category="Білім" data-title="Өмір бойы үйрену">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80')"><span class="tag">Білім</span></div>
+        <div class="article-body"><div class="meta">4 минут оқу · 02.12.2026</div><h3>Өмір бойы үйрену</h3><p>Жаңа білімге ашық болу ой-өрісті кеңейтіп, мүмкіндіктерді арттырады.</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+      <article class="article" data-category="Шығармашылық" data-title="Идеяны іске асыру">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1455390582262-044c371f1360?auto=format&fit=crop&w=900&q=80')"><span class="tag">Шығармашылық</span></div>
+        <div class="article-body"><div class="meta">6 минут оқу · 02.12.2026</div><h3>Идеяны іске асыру</h3><p>Шабытты күтіп отырмай, ойыңдағы дүниені алғашқы қадамнан баста.</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+      <article class="article" data-category="Білім" data-title="Кітап оқудың пайдасы">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=80')"><span class="tag">Білім</span></div>
+        <div class="article-body"><div class="meta">3 минут оқу · 02.12.2026</div><h3>Кітап оқудың пайдасы</h3><p>Кітап оқу қиялды дамытып, сөздік қорды байытуға көмектеседі.</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+      <article class="article" data-category="Өмір салты" data-title="Уақытты бағалау">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1501139083538-0139583c060f?auto=format&fit=crop&w=900&q=80')"><span class="tag">Өмір салты</span></div>
+        <div class="article-body"><div class="meta">4 минут оқу · 02.12.2026</div><h3>Уақытты бағалау</h3><p>Күнді жоспарлау маңызды істерге көңіл бөлуге мүмкіндік береді.</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+      <article class="article" data-category="Шығармашылық" data-title="Шабыт қайдан келеді">
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=80')"><span class="tag">Шығармашылық</span></div>
+        <div class="article-body"><div class="meta">5 минут оқу · 02.12.2026</div><h3>Шабыт қайдан келеді?</h3><p>Кейде жаңа идея күтпеген сәтте, қарапайым бақылаудан туады.</p><button class="article-open-btn read" type="button">ОҚУ →</button></div>
+      </article>
+    </div>
+    <div class="empty" id="empty">Іздеу бойынша мақала табылмады.</div>
+  </section>
+
+  <section id="shop">
+    <div class="section-head">
+      <div><div class="eyebrow">JARYQ BOOKS</div><h2>Кітап дүкені</h2></div>
+      <div class="shop-tools"><span class="stock">ЖАҢА КЕЛГЕН КІТАПТАР</span><button class="utility-btn" id="favorites-toggle" type="button">♡ Таңдаулылар <strong id="favorite-count">0</strong></button><button class="utility-btn" id="cart-open" type="button">🛒 Себет <strong id="cart-count">0</strong></button></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7;margin:-8px 0 20px">Кітаптарды санат бойынша таңда, толық мәліметін оқы, таңдаулыға сақта немесе себетке қос. Төмендегі тауарлар — сайтты көрсетуге арналған үлгі деректер.</p><div class="shop-search-row"><input class="search" id="book-search" type="search" placeholder="Кітап атауын немесе авторын іздеу..."></div><div class="shop-filters" id="book-filters"><button class="filter active" data-book-filter="Барлығы">Барлығы</button><button class="filter" data-book-filter="Танымдық">Танымдық</button><button class="filter" data-book-filter="Көркем әдебиет">Көркем әдебиет</button><button class="filter" data-book-filter="Өзін-өзі дамыту">Өзін-өзі дамыту</button><button class="filter" data-book-filter="Балалар әдебиеті">Балалар әдебиеті</button><button class="filter" data-book-filter="Детектив">Детектив</button><button class="filter" data-book-filter="Фантастика">Фантастика</button><button class="filter" data-book-filter="Тарих">Тарих</button><button class="filter" data-book-filter="Психология">Психология</button><button class="filter" data-book-filter="Роман">Роман</button><button class="filter" data-book-filter="Поэзия">Поэзия</button><button class="filter" data-book-filter="Бизнес">Бизнес</button><button class="filter" data-book-filter="Мотивация">Мотивация</button></div>
+    <div class="shop-grid">
+      <article class="book-card" data-category="Танымдық" data-book="Ойлау өнері" data-author="JARYQ редакциясы" data-year="2026" data-pages="184" data-description="Ойлау дағдыларын дамытуға, ақпаратты талдауға және күнделікті шешімдерді саналы қабылдауға арналған танымдық кітап.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=900&q=85')"><span>ОЙЛАУ ӨНЕРІ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 8 ДАНА</span><h3>Ойлау өнері</h3><p>Танымдық кітап · Қазақша</p>
+          <div class="arrival">Дүкенге келген күні: <strong>02.12.2026</strong><br>Келген уақыты: <strong>09:15</strong></div>
+          <div class="book-bottom"><span class="price"><span class="sale-price">3 150 ₸</span> <del>3 500 ₸</del></span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Ойлау өнері" data-price="3150">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button>
+        </div>
+      </article>
+      <article class="book-card" data-category="Көркем әдебиет" data-book="Арманға жол" data-author="Айдана Нұр" data-year="2025" data-pages="216" data-description="Арманға жету жолындағы таңдау, достық және табандылық туралы көркем шығарма.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=85')"><span>АРМАНҒА ЖОЛ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 5 ДАНА</span><h3>Арманға жол</h3><p>Көркем әдебиет · Қазақша</p>
+          <div class="arrival">Дүкенге келген күні: <strong>01.12.2026</strong><br>Келген уақыты: <strong>16:40</strong></div>
+          <div class="book-bottom"><span class="price">2 900 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Арманға жол" data-price="2900">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button>
+        </div>
+      </article>
+      <article class="book-card" data-category="Өзін-өзі дамыту" data-book="Жаңа бет" data-author="Дана Әли" data-year="2026" data-pages="192" data-description="Мақсат қою, уақытты жоспарлау және пайдалы әдеттер қалыптастыру туралы практикалық кітап.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=900&q=85')"><span>ЖАҢА БЕТ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 12 ДАНА</span><h3>Жаңа бет</h3><p>Өзін-өзі дамыту · Қазақша</p>
+          <div class="arrival">Дүкенге келген күні: <strong>30.11.2026</strong><br>Келген уақыты: <strong>11:20</strong></div>
+          <div class="book-bottom"><span class="price"><span class="sale-price">3 780 ₸</span> <del>4 200 ₸</del></span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Жаңа бет" data-price="3780">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button>
+        </div>
+      </article>
+      <article class="book-card" data-category="Балалар әдебиеті" data-book="Кітап әлемі" data-author="Ерлан Бек" data-year="2024" data-pages="128" data-description="Балаларға арналған қызықты оқиғалар мен қиял әлеміне жетелейтін шағын жинақ.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=900&q=85')"><span>КІТАП ӘЛЕМІ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 3 ДАНА</span><h3>Кітап әлемі</h3><p>Балаларға арналған · Қазақша</p>
+          <div class="arrival">Дүкенге келген күні: <strong>29.11.2026</strong><br>Келген уақыты: <strong>14:05</strong></div>
+          <div class="book-bottom"><span class="price">2 500 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Кітап әлемі" data-price="2500">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button>
+        </div>
+
+      </article>
+      <article class="book-card" data-category="Детектив" data-book="Жоғалған із" data-author="Мирас Қанат" data-year="2025" data-pages="248" data-description="Құпия оқиғалар мен күтпеген шешімдерге толы детектив хикая.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=900&q=85')"><span>ЖОҒАЛҒАН ІЗ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 6 ДАНА</span><h3>Жоғалған із</h3><p>Детектив · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>02.12.2026</strong><br>Келген уақыты: <strong>10:30</strong></div>
+          <div class="book-bottom"><span class="price">3 800 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Жоғалған із" data-price="3800">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Фантастика" data-book="Жұлдыздар мекені" data-author="Әлихан Серік" data-year="2026" data-pages="304" data-description="Ғарышқа саяхат, жаңа әлемдер және болашақ туралы фантастикалық шығарма.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=900&q=85')"><span>ЖҰЛДЫЗДАР МЕКЕНІ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 4 ДАНА</span><h3>Жұлдыздар мекені</h3><p>Фантастика · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>02.12.2026</strong><br>Келген уақыты: <strong>11:05</strong></div>
+          <div class="book-bottom"><span class="price">4 500 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Жұлдыздар мекені" data-price="4500">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Тарих" data-book="Ұлы дала шежіресі" data-author="Нұрлан Әбді" data-year="2024" data-pages="276" data-description="Қазақ даласының тарихы мен мәдени мұрасы туралы танымдық еңбек.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=900&q=85')"><span>ҰЛЫ ДАЛА ШЕЖІРЕСІ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 9 ДАНА</span><h3>Ұлы дала шежіресі</h3><p>Тарих · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>01.12.2026</strong><br>Келген уақыты: <strong>13:20</strong></div>
+          <div class="book-bottom"><span class="price">5 000 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Ұлы дала шежіресі" data-price="5000">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Психология" data-book="Өзіңді таны" data-author="Аружан Ермек" data-year="2026" data-pages="220" data-description="Эмоцияны түсіну, қарым-қатынас және өзін тану тақырыптарын қозғайтын кітап.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=85')"><span>ӨЗІҢДІ ТАНЫ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 7 ДАНА</span><h3>Өзіңді таны</h3><p>Психология · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>01.12.2026</strong><br>Келген уақыты: <strong>15:10</strong></div>
+          <div class="book-bottom"><span class="price">3 600 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Өзіңді таны" data-price="3600">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Роман" data-book="Күзгі кездесу" data-author="Мәдина Ораз" data-year="2025" data-pages="312" data-description="Адамдар арасындағы байланыс, таңдау және өмірлік өзгерістер туралы роман.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85')"><span>КҮЗГІ КЕЗДЕСУ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 5 ДАНА</span><h3>Күзгі кездесу</h3><p>Роман · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>30.11.2026</strong><br>Келген уақыты: <strong>12:45</strong></div>
+          <div class="book-bottom"><span class="price">4 100 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Күзгі кездесу" data-price="4100">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Поэзия" data-book="Жүрек жырлары" data-author="Айша Мұрат" data-year="2024" data-pages="144" data-description="Табиғат, туған жер және сезім тақырыптарына арналған өлеңдер жинағы.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1455390582262-044c371f1360?auto=format&fit=crop&w=900&q=85')"><span>ЖҮРЕК ЖЫРЛАРЫ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 10 ДАНА</span><h3>Жүрек жырлары</h3><p>Поэзия · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>29.11.2026</strong><br>Келген уақыты: <strong>09:50</strong></div>
+          <div class="book-bottom"><span class="price">2 700 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Жүрек жырлары" data-price="2700">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Бизнес" data-book="Идеядан іске" data-author="Самат Төлеген" data-year="2026" data-pages="208" data-description="Жобаны жоспарлау, командамен жұмыс және кәсіпкерлік ойлау туралы кіріспе кітап.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=85')"><span>ИДЕЯДАН ІСКЕ</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 3 ДАНА</span><h3>Идеядан іске</h3><p>Бизнес · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>28.11.2026</strong><br>Келген уақыты: <strong>16:15</strong></div>
+          <div class="book-bottom"><span class="price">4 800 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Идеядан іске" data-price="4800">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+      <article class="book-card" data-category="Мотивация" data-book="Бір қадам алға" data-author="Жанар Сейіт" data-year="2025" data-pages="176" data-description="Мақсатқа жету, табандылық және күнделікті шағын әрекеттер туралы шабыттандыратын кітап.">
+        <div class="book-cover" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85')"><span>БІР ҚАДАМ АЛҒА</span></div>
+        <div class="book-info"><span class="stock">ҚОЛДА БАР · 11 ДАНА</span><h3>Бір қадам алға</h3><p>Мотивация · Қазақша</p><div class="arrival">Дүкенге келген күні: <strong>27.11.2026</strong><br>Келген уақыты: <strong>10:00</strong></div>
+          <div class="book-bottom"><span class="price">3 200 ₸</span><div class="book-actions"><button class="icon-btn favorite-btn" aria-label="Таңдаулыға қосу" type="button">♡</button><button class="buy-btn" data-book="Бір қадам алға" data-price="3200">Себетке</button></div></div><button class="details-btn" type="button">Толық ақпарат →</button></div>
+      </article>
+    </div>
+    <p class="cart-note" id="cart-message" aria-live="polite"></p>
+  </section>
+
+
+  <section class="extra-section" id="bestsellers">
+    <div class="section-head"><div><div class="eyebrow">ОҚЫРМАН ТАҢДАУЫ</div><h2 data-i18n="bestsellers">🔥 Ең көп сатылған кітаптар</h2></div><p>Апта көшбасшылары</p></div>
+    <div class="mini-book-list" id="bestseller-list">
+      <div class="mini-book"><span class="pill-label">№ 1</span><strong>Ойлау өнері</strong><span>Танымдық · 3 500 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">№ 2</span><strong>Арманға жол</strong><span>Роман · 2 900 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">№ 3</span><strong>Жұлдыздар мекені</strong><span>Фантастика · 4 500 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">№ 4</span><strong>Жаңа бет</strong><span>Өзін-өзі дамыту · 4 200 ₸</span></div>
+    </div>
+  </section>
+
+  <section class="extra-section" id="weekly-new">
+    <div class="section-head"><div><div class="eyebrow">ЖАҢА ТҮСІМ</div><h2 data-i18n="weekly">🆕 Аптаның жаңа кітаптары</h2></div></div>
+    <div class="mini-book-list">
+      <div class="mini-book"><span class="pill-label">ЖАҢА</span><strong>Жоғалған із</strong><span>Детектив · 3 800 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">ЖАҢА</span><strong>Жұлдыздар мекені</strong><span>Фантастика · 4 500 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">ЖАҢА</span><strong>Өзіңді таны</strong><span>Психология · 3 600 ₸</span></div>
+      <div class="mini-book"><span class="pill-label">ЖАҢА</span><strong>Күзгі кездесу</strong><span>Роман · 4 100 ₸</span></div>
+    </div>
+  </section>
+
+  <section class="extra-section" id="community">
+    <div class="section-head"><div><div class="eyebrow">JARYQ COMMUNITY</div><h2 data-i18n="community">⭐ Бағалар мен оқырман пікірлері</h2></div></div>
+    <div class="extra-grid">
+      <div class="extra-card"><h3 data-i18n="rateBook">Кітапқа баға бер</h3><label for="rating-book">Кітапты таңда</label><select id="rating-book" class="promo-input"></select><div class="rating-stars" id="rating-stars" aria-label="1-ден 5-ке дейін баға"><button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button></div><button class="primary-action" id="save-rating" type="button">Бағаны сақтау</button><p id="rating-message" aria-live="polite">Әзірге баға берілмеген.</p></div>
+      <div class="extra-card"><h3 data-i18n="leaveReview">Пікір қалдыр</h3><form class="review-form" id="review-form"><label>Атың</label><input id="review-name" maxlength="35" required placeholder="Атыңды жаз"><label>Пікірің</label><textarea id="review-text" rows="3" maxlength="400" required placeholder="Кітап туралы ойың..."></textarea><button class="primary-action" type="submit">Пікір жариялау</button></form><div id="review-list"><p>Әзірге пікір жоқ. Бірінші пікірді сен қалдыр!</p></div></div>
+      <div class="extra-card"><h3 data-i18n="promo">🎁 Жеңілдік пен промокод</h3><p>DEMO10 промокодын енгізіп, себеттегі кітаптарға 10% демо-жеңілдік есепте.</p><input id="promo-code" class="promo-input" placeholder="Промокод"><button class="primary-action" id="apply-promo" type="button">Қолдану</button><p id="promo-message" aria-live="polite">Промокод: DEMO10</p></div>
+    </div>
+  </section>
+
+  <section class="extra-section" id="preview-section">
+    <div class="section-head"><div><div class="eyebrow">АЛДЫМЕН ТАНЫС</div><h2 data-i18n="preview">📖 Кітаптың үзіндісін оқу</h2></div></div>
+    <div class="extra-card"><p>«Ойлау өнері» кітабына арналған демонстрациялық үзінді:</p><div class="book-preview"><h3>Ойлау өнері</h3><p>Әрбір үлкен өзгеріс кішкентай сұрақтан басталады. Адам жаңа нәрсені байқаған сайын, әлемге басқа көзқараспен қарауды үйренеді.</p><p>Ойлау — дайын жауапты табу ғана емес, дұрыс сұрақ қоя білу және әртүрлі шешімдерді салыстыру.</p><p><em>Бұл — сайтқа арналған үлгі мәтін, нақты кітаптан алынбаған.</em></p></div></div>
+  </section>
+
+  <section class="extra-section" id="account">
+    <div class="section-head"><div><div class="eyebrow">JARYQ ID</div><h2 data-i18n="account">👤 Оқырманның жеке кабинеті</h2></div></div>
+    <div class="extra-card"><form class="account-form" id="account-form"><label>Оқырман аты</label><input id="account-name" required maxlength="40" placeholder="Атыңды енгіз"><label>Электрондық пошта (міндетті емес)</label><input id="account-email" type="email" placeholder="example@mail.com"><button class="primary-action" type="submit">Кабинетке кіру</button></form><p class="account-status" id="account-status">Қонақ режимі. Деректер осы браузерде ғана сақталады.</p><button class="secondary-action" id="account-logout" type="button">Шығу</button></div>
+  </section>
+
+  <section class="extra-section" id="admin">
+    <div class="section-head"><div><div class="eyebrow">JARYQ CONTROL</div><h2 data-i18n="admin">🛠️ Әкімші панелі</h2></div></div>
+    <div class="extra-card"><p><strong>Демо әкімші құпиясөзі: JARYQ2026</strong>. Бұл тек браузерлік үлгі. Нақты сайтта қауіпсіз серверлік авторизация қажет.</p><form class="admin-form" id="admin-login"><label>Құпиясөз</label><input id="admin-password" type="password" required placeholder="Құпиясөз"><button class="primary-action" type="submit">Әкімші ретінде кіру</button></form><div id="admin-tools" hidden><h3>Кітап қосу</h3><form id="admin-add-form" class="admin-form"><input id="new-book-title" required placeholder="Кітап атауы"><input id="new-book-author" required placeholder="Автор"><input id="new-book-price" type="number" min="1" required placeholder="Бағасы (₸)"><select id="new-book-category"><option>Танымдық</option><option>Детектив</option><option>Фантастика</option><option>Тарих</option><option>Психология</option><option>Роман</option><option>Поэзия</option><option>Бизнес</option><option>Мотивация</option><option>Балалар әдебиеті</option></select><button class="primary-action" type="submit">Кітап қосу</button></form><h3>Кітаптарды басқару</h3><div id="admin-book-list"></div></div></div>
+  </section>
+
+  <section class="feature"><div><div class="eyebrow" style="color:var(--lime)">БІЗБЕН БІРГЕ</div><h2>Әр бетте — жаңа мүмкіндік.</h2><p>Журналды өз идеяларыңмен толықтыр. Мақалалар мен суреттерді HTML файлының ішінен өзгертіп, сайтыңды қалауыңа қарай бейімдей аласың.</p></div><a href="#articles">МАҚАЛАЛАРДЫ ҚАРАУ</a></section>
+  <p style="text-align:right;font-size:11px"><a href="#admin" class="read">ӘКІМШІ ПАНЕЛІ →</a></p>
+  <section class="about" id="about"><div><div class="eyebrow">БІЗ ТУРАЛЫ</div><h2>JARYQ дегеніміз не?</h2></div><p>JARYQ — ақпарат пен шабытты бір жерге жинайтын шағын электронды журнал. Бұл сайт GitHub Pages арқылы тегін жариялауға дайын. Уақыт пен күн автоматты түрде жаңарып отырады және Қазақстан уақытымен көрсетіледі.</p></section>
+</main>
+
+<div class="modal-backdrop" id="article-modal" aria-hidden="true">
+  <section class="modal-panel article-modal" role="dialog" aria-modal="true" aria-labelledby="article-modal-title">
+    <button class="modal-close" data-close="article-modal" aria-label="Жабу">×</button>
+    <div class="eyebrow" id="article-modal-category">JARYQ МАҚАЛАСЫ</div>
+    <h2 id="article-modal-title"></h2>
+    <div class="article-meta" id="article-modal-meta"></div>
+    <div class="article-copy" id="article-modal-content"></div>
+    <div class="article-end">JARYQ · Оқуға, ойлануға және жаңа идея табуға арналған журнал.</div>
+  </section>
+</div>
+<div class="modal-backdrop" id="cart-modal" aria-hidden="true"><section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title"><button class="modal-close" data-close="cart-modal" aria-label="Жабу">×</button><div class="eyebrow">JARYQ BOOKS</div><h2 id="cart-title">Сіздің себетіңіз</h2><div id="cart-items"></div><div class="cart-total">Жалпы сома: <strong id="cart-total">0 ₸</strong></div><button class="buy-btn checkout-btn" id="checkout">Тапсырысты рәсімдеу</button><p class="modal-hint" id="checkout-message">Бұл демо-нұсқа: төлем қабылданбайды.</p></section></div>
+    <div class="modal-backdrop" id="details-modal" aria-hidden="true"><section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="details-title"><button class="modal-close" data-close="details-modal" aria-label="Жабу">×</button><div class="eyebrow">КІТАП ТУРАЛЫ</div><h2 id="details-title"></h2><div id="details-content"></div></section></div>
+    <footer><div class="wrap foot"><span>© 2026 JARYQ. Барлық құқықтар қорғалған.</span><span>ЭЛЕКТРОНДЫ ЖУРНАЛ · ҚАЗАҚСТАН</span></div></footer>
+<script>
+  // Қазақстан уақыты: Asia/Almaty
+  const clock = document.getElementById('clock');
+  const date = document.getElementById('date');
+  function updateTime(){
+    const now = new Date();
+    clock.textContent = new Intl.DateTimeFormat('kk-KZ',{timeZone:'Asia/Almaty',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+    date.textContent = new Intl.DateTimeFormat('kk-KZ',{timeZone:'Asia/Almaty',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  }
+  updateTime(); setInterval(updateTime,1000);
+
+  let active = 'Барлығы';
+  const cards = [...document.querySelectorAll('.article')];
+  const search = document.getElementById('search');
+  function filterCards(){
+    const q = search.value.toLocaleLowerCase('kk');
+    let shown = 0;
+    cards.forEach(card=>{
+      const matchesCategory = active==='Барлығы' || card.dataset.category===active;
+      const matchesSearch = card.dataset.title.toLocaleLowerCase('kk').includes(q) || card.innerText.toLocaleLowerCase('kk').includes(q);
+      card.style.display = matchesCategory && matchesSearch ? '' : 'none';
+      if(card.style.display!=='none') shown++;
+    });
+    document.getElementById('empty').style.display = shown ? 'none' : 'block';
+  }
+  document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelector('.filter.active').classList.remove('active');
+    btn.classList.add('active'); active=btn.dataset.filter; filterCards();
+  }));
+  search.addEventListener('input',filterCards);
+
+
+  // Кітап дүкені: себет, санаттар, толық ақпарат және таңдаулылар.
+  const cart = {};
+  const favorites = new Set();
+  let promoApplied = false;
+  const money = value => new Intl.NumberFormat('kk-KZ').format(value) + ' ₸';
+  const cartCountEl = document.getElementById('cart-count');
+  const favoriteCountEl = document.getElementById('favorite-count');
+
+  function updateCart(){
+    const count = Object.values(cart).reduce((sum,item)=>sum+item.qty,0);
+    const subtotal = Object.values(cart).reduce((sum,item)=>sum+item.qty*item.price,0);
+    const total = promoApplied ? Math.round(subtotal * 0.9) : subtotal;
+    cartCountEl.textContent = count;
+    document.getElementById('cart-total').textContent = money(total);
+    const holder = document.getElementById('cart-items');
+    const entries = Object.entries(cart);
+    if(!entries.length){ holder.innerHTML = '<p class="empty-cart">Себет әзірге бос.</p>'; return; }
+    holder.innerHTML = entries.map(([name,item]) => `
+      <div class="cart-row">
+        <div><strong>${name}</strong><div class="meta">${money(item.price)} / дана</div></div>
+        <div class="qty-controls"><button data-cart-action="minus" data-name="${name}" aria-label="Азайту">−</button><strong>${item.qty}</strong><button data-cart-action="plus" data-name="${name}" aria-label="Қосу">+</button></div>
+        <strong>${money(item.qty*item.price)}</strong>
+      </div>`).join('');
+  }
+
+  document.querySelectorAll('.buy-btn[data-book]').forEach(button => {
+    button.addEventListener('click', () => {
+      const name = button.dataset.book, price = Number(button.dataset.price);
+      if(!cart[name]) cart[name] = {price,qty:0};
+      cart[name].qty++;
+      updateCart();
+      document.getElementById('cart-message').textContent = '«' + name + '» себетке қосылды.';
+    });
+  });
+
+  document.getElementById('cart-items').addEventListener('click', event => {
+    const button = event.target.closest('button[data-cart-action]');
+    if(!button) return;
+    const item = cart[button.dataset.name];
+    if(button.dataset.cartAction === 'plus') item.qty++;
+    else item.qty--;
+    if(item.qty <= 0) delete cart[button.dataset.name];
+    updateCart();
+  });
+
+  document.getElementById('cart-open').addEventListener('click',()=>{
+    document.getElementById('cart-modal').classList.add('open');
+    document.getElementById('cart-modal').setAttribute('aria-hidden','false');
+    updateCart();
+  });
+
+  document.getElementById('checkout').addEventListener('click',()=>{
+    const message = document.getElementById('checkout-message');
+    message.textContent = Object.keys(cart).length
+      ? 'Тапсырыс демо режимінде дайындалды. Нақты төлем және жеткізу қосылмаған.'
+      : 'Алдымен себетке кітап қосыңыз.';
+  });
+
+  document.querySelectorAll('.favorite-btn').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const card = button.closest('.book-card'), name = card.dataset.book;
+      if(favorites.has(name)){ favorites.delete(name); button.classList.remove('is-favorite'); button.textContent='♡'; }
+      else { favorites.add(name); button.classList.add('is-favorite'); button.textContent='♥'; }
+      favoriteCountEl.textContent = favorites.size;
+    });
+  });
+
+  document.getElementById('favorites-toggle').addEventListener('click',()=>{
+    const toggle = document.getElementById('favorites-toggle');
+    const onlyFavorites = toggle.dataset.active !== 'yes';
+    toggle.dataset.active = onlyFavorites ? 'yes' : 'no';
+    toggle.innerHTML = (onlyFavorites ? '♥ Таңдаулыларды көрсету ' : '♡ Таңдаулылар ') + '<strong id="favorite-count">'+favorites.size+'</strong>';
+    document.querySelectorAll('.book-card').forEach(card=>{
+      const category = document.querySelector('#book-filters .filter.active')?.dataset.bookFilter || 'Барлығы';
+      const categoryMatch = category === 'Барлығы' || card.dataset.category === category;
+      const searchValue = (document.getElementById('book-search')?.value || '').toLocaleLowerCase('kk');
+      const searchMatch = (card.dataset.book+' '+card.dataset.author).toLocaleLowerCase('kk').includes(searchValue);
+      card.style.display = categoryMatch && searchMatch && (!onlyFavorites || favorites.has(card.dataset.book)) ? '' : 'none';
+    });
+  });
+
+  document.querySelectorAll('[data-book-filter]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      document.querySelector('#book-filters .filter.active')?.classList.remove('active');
+      button.classList.add('active');
+      const category = button.dataset.bookFilter;
+      const query = document.getElementById('book-search').value.toLocaleLowerCase('kk');
+      const onlyFavorites = document.getElementById('favorites-toggle').dataset.active === 'yes';
+      document.querySelectorAll('.book-card').forEach(card=>{
+        const categoryMatch = category === 'Барлығы' || card.dataset.category === category;
+        const searchMatch = (card.dataset.book+' '+card.dataset.author+' '+card.dataset.category).toLocaleLowerCase('kk').includes(query);
+        card.style.display = categoryMatch && searchMatch && (!onlyFavorites || favorites.has(card.dataset.book)) ? '' : 'none';
+      });
+      document.getElementById('favorites-toggle').innerHTML = (onlyFavorites ? '♥ Таңдаулыларды көрсету ' : '♡ Таңдаулылар ') + '<strong id="favorite-count">'+favorites.size+'</strong>';
+    });
+  });
+
+
+  document.getElementById('book-search').addEventListener('input',()=>{
+    const query = document.getElementById('book-search').value.toLocaleLowerCase('kk');
+    const category = document.querySelector('#book-filters .filter.active')?.dataset.bookFilter || 'Барлығы';
+    const onlyFavorites = document.getElementById('favorites-toggle').dataset.active === 'yes';
+    document.querySelectorAll('.book-card').forEach(card=>{
+      const categoryMatch = category === 'Барлығы' || card.dataset.category === category;
+      const searchMatch = (card.dataset.book+' '+card.dataset.author+' '+card.dataset.category).toLocaleLowerCase('kk').includes(query);
+      card.style.display = categoryMatch && searchMatch && (!onlyFavorites || favorites.has(card.dataset.book)) ? '' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.details-btn').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const card = button.closest('.book-card');
+      document.getElementById('details-title').textContent = card.dataset.book;
+      document.getElementById('details-content').innerHTML = `
+        <p>${card.dataset.description}</p>
+        <div class="detail-line">Автор: <strong>${card.dataset.author}</strong></div>
+        <div class="detail-line">Шыққан жылы: <strong>${card.dataset.year}</strong></div>
+        <div class="detail-line">Бет саны: <strong>${card.dataset.pages}</strong></div>
+        <div class="detail-line">Санаты: <strong>${card.dataset.category}</strong></div>
+        <div class="detail-line">Бағасы: <strong>${card.querySelector('.price').textContent}</strong></div>`;
+      document.getElementById('details-modal').classList.add('open');
+      document.getElementById('details-modal').setAttribute('aria-hidden','false');
+    });
+  });
+
+  document.querySelectorAll('[data-close]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const modal = document.getElementById(button.dataset.close);
+      modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(modal=>{
+    modal.addEventListener('click',event=>{
+      if(event.target === modal){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+    });
+  });
+
+
+
+  // Рейтингтер (осы браузер сессиясында), пікірлер және промокод.
+  let chosenRating = 0;
+  const ratingSelect = document.getElementById('rating-book');
+  document.querySelectorAll('.book-card').forEach(card=>{
+    const option = document.createElement('option');
+    option.value = card.dataset.book; option.textContent = card.dataset.book;
+    ratingSelect.appendChild(option);
+  });
+  document.querySelectorAll('#rating-stars button').forEach(button=>{
+    button.addEventListener('click',()=>{
+      chosenRating = Number(button.dataset.rating);
+      document.querySelectorAll('#rating-stars button').forEach(star=>star.classList.toggle('selected',Number(star.dataset.rating)<=chosenRating));
+    });
+  });
+  document.getElementById('save-rating').addEventListener('click',()=>{
+    document.getElementById('rating-message').textContent = chosenRating
+      ? `${ratingSelect.value}: сенің бағаң — ${'★'.repeat(chosenRating)} (${chosenRating}/5).`
+      : 'Алдымен жұлдызды таңда.';
+  });
+
+  document.getElementById('review-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const name = document.getElementById('review-name').value.trim();
+    const review = document.getElementById('review-text').value.trim();
+    if(!name || !review) return;
+    const item = document.createElement('div'); item.className='review-item';
+    const author = document.createElement('strong'); author.textContent=name;
+    const body = document.createElement('p'); body.textContent=review;
+    item.append(author,body); document.getElementById('review-list').prepend(item);
+    event.target.reset();
+  });
+
+  document.getElementById('apply-promo').addEventListener('click',()=>{
+    const code = document.getElementById('promo-code').value.trim().toUpperCase();
+    promoApplied = code === 'DEMO10';
+    document.getElementById('promo-message').textContent = promoApplied
+      ? '10% демо-жеңілдік қосылды. Себет сомасы жаңартылды.'
+      : 'Промокод табылмады. DEMO10 кодын тексер.';
+    updateCart();
+  });
+
+  // Жеке кабинет — тек осы құрылғыдағы браузерде.
+  const accountStatus = document.getElementById('account-status');
+  document.getElementById('account-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const name = document.getElementById('account-name').value.trim();
+    const email = document.getElementById('account-email').value.trim();
+    localStorage.setItem('jaryq-reader',JSON.stringify({name,email}));
+    accountStatus.textContent = `Қош келдің, ${name}! Профиль осы браузерде сақталды.`;
+  });
+  try{
+    const savedReader = JSON.parse(localStorage.getItem('jaryq-reader')||'null');
+    if(savedReader){ document.getElementById('account-name').value=savedReader.name||''; document.getElementById('account-email').value=savedReader.email||''; accountStatus.textContent=`Қайта қош келдің, ${savedReader.name}!`; }
+  }catch(error){}
+  document.getElementById('account-logout').addEventListener('click',()=>{
+    localStorage.removeItem('jaryq-reader'); document.getElementById('account-form').reset(); accountStatus.textContent='Кабинеттен шықтың.';
+  });
+
+  // Әкімші панелі: демо ғана, нақты қауіпсіздік серверде жасалуы тиіс.
+  const adminTools = document.getElementById('admin-tools');
+  document.getElementById('admin-login').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(document.getElementById('admin-password').value==='JARYQ2026'){
+      adminTools.hidden=false; document.getElementById('admin-login').hidden=true; renderAdminBooks();
+    }else alert('Құпиясөз қате.');
+  });
+  function renderAdminBooks(){
+    const holder=document.getElementById('admin-book-list'); holder.replaceChildren();
+    document.querySelectorAll('.book-card').forEach(card=>{
+      const row=document.createElement('div'); row.className='admin-row';
+      const label=document.createElement('span'); label.textContent=card.dataset.book+' — '+card.querySelector('.price').innerText;
+      const remove=document.createElement('button'); remove.className='secondary-action'; remove.textContent='Өшіру';
+      remove.addEventListener('click',()=>{card.remove();row.remove();});
+      row.append(label,remove); holder.append(row);
+    });
+  }
+  document.getElementById('admin-add-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    const title=document.getElementById('new-book-title').value.trim();
+    const author=document.getElementById('new-book-author').value.trim();
+    const price=Number(document.getElementById('new-book-price').value);
+    const category=document.getElementById('new-book-category').value;
+    if(!title||!author||!price)return;
+    const card=document.createElement('article'); card.className='book-card';
+    Object.assign(card.dataset,{category,book:title,author,year:String(new Date().getFullYear()),pages:'—',description:'Әкімші қосқан кітап.'});
+    const cover=document.createElement('div'); cover.className='book-cover'; const coverTitle=document.createElement('span'); coverTitle.textContent=title; cover.append(coverTitle);
+    const info=document.createElement('div'); info.className='book-info';
+    const stock=document.createElement('span'); stock.className='stock'; stock.textContent='ӘКІМШІ ҚОСТЫ';
+    const heading=document.createElement('h3'); heading.textContent=title;
+    const desc=document.createElement('p'); desc.textContent=category+' · '+author;
+    const arrival=document.createElement('div'); arrival.className='arrival'; arrival.textContent='Жаңа қосылды';
+    const bottom=document.createElement('div'); bottom.className='book-bottom';
+    const priceEl=document.createElement('span'); priceEl.className='price'; priceEl.textContent=money(price);
+    const actions=document.createElement('div'); actions.className='book-actions';
+    const fav=document.createElement('button'); fav.className='icon-btn favorite-btn'; fav.type='button'; fav.textContent='♡'; fav.addEventListener('click',()=>{if(favorites.has(title)){favorites.delete(title);fav.classList.remove('is-favorite');fav.textContent='♡';}else{favorites.add(title);fav.classList.add('is-favorite');fav.textContent='♥';}favoriteCountEl.textContent=favorites.size;});
+    const buy=document.createElement('button'); buy.className='buy-btn'; buy.dataset.book=title; buy.dataset.price=String(price); buy.textContent='Себетке'; buy.addEventListener('click',()=>{if(!cart[title])cart[title]={price,qty:0};cart[title].qty++;updateCart();document.getElementById('cart-message').textContent='«'+title+'» себетке қосылды.';});
+    actions.append(fav,buy); bottom.append(priceEl,actions);
+    const details=document.createElement('button'); details.className='details-btn'; details.type='button'; details.textContent='Толық ақпарат →'; details.addEventListener('click',()=>{document.getElementById('details-title').textContent=title;document.getElementById('details-content').textContent=author+' · '+category+' · '+money(price);document.getElementById('details-modal').classList.add('open');});
+    info.append(stock,heading,desc,arrival,bottom,details); card.append(cover,info);
+    document.querySelector('.shop-grid').append(card);
+    const option=document.createElement('option'); option.value=title; option.textContent=title; ratingSelect.append(option);
+    event.target.reset();renderAdminBooks();
+  });
+
+  // Қараңғы режим.
+  document.getElementById('theme-toggle').addEventListener('click',()=>{
+    document.body.classList.toggle('dark-mode');
+    const dark=document.body.classList.contains('dark-mode');
+    document.getElementById('theme-toggle').textContent=dark?'☀️':'🌙';
+    localStorage.setItem('jaryq-theme',dark?'dark':'light');
+  });
+  if(localStorage.getItem('jaryq-theme')==='dark'){document.body.classList.add('dark-mode');document.getElementById('theme-toggle').textContent='☀️';}
+
+  // Қазақша / орысша ауыстыру — негізгі интерфейс мәтіндері.
+  const translations={
+    kk:{home:'Басты бет',articles:'Мақалалар',shop:'Кітап дүкені',about:'Журнал туралы',bestsellers:'🔥 Ең көп сатылған кітаптар',weekly:'🆕 Аптаның жаңа кітаптары',community:'⭐ Бағалар мен оқырман пікірлері',rateBook:'Кітапқа баға бер',leaveReview:'Пікір қалдыр',promo:'🎁 Жеңілдік пен промокод',preview:'📖 Кітаптың үзіндісін оқу',account:'👤 Оқырманның жеке кабинеті',admin:'🛠️ Әкімші панелі'},
+    ru:{home:'Главная',articles:'Статьи',shop:'Книжный магазин',about:'О журнале',bestsellers:'🔥 Самые продаваемые книги',weekly:'🆕 Новинки недели',community:'⭐ Оценки и отзывы читателей',rateBook:'Оценить книгу',leaveReview:'Оставить отзыв',promo:'🎁 Скидки и промокод',preview:'📖 Читать фрагмент книги',account:'👤 Личный кабинет читателя',admin:'🛠️ Панель администратора'}
+  };
+  document.getElementById('language-select').addEventListener('change',event=>{
+    const lang=event.target.value;
+    document.documentElement.lang=lang;
+    document.querySelectorAll('[data-i18n]').forEach(el=>{const key=el.dataset.i18n;if(translations[lang][key])el.textContent=translations[lang][key];});
+  });
+
+
+  // Толық мақалаларды ашу. Мәтіндер сайттың өзіне енгізілген, интернетсіз де оқылады.
+  const articleTexts = {
+    'Күнделікті әдеттердің күші': {
+      intro: 'Үлкен өзгерістер көбіне бір күнде болмайды. Олар күн сайын қайталанатын шағын әрекеттерден басталады. Таңертең кітаптың бірнеше бетін оқу, күн жоспарын жазу немесе жаңа сөз үйрену — қарапайым көрінгенімен, уақыт өте пайдалы дағдыға айналады.',
+      sections: [
+        ['Кішкентай қадам неге маңызды?', 'Кейде адам бірден үлкен нәтижеге жетуді қалайды. Бірақ тым күрделі жоспарды бастау қиын болуы мүмкін. Оның орнына орындауға жеңіл бір әрекетті таңдаған дұрыс. Мысалы, күніне он минут оқу немесе сабақтан кейін үстелді реттеу. Ең маңыздысы — әрекетті тұрақты қайталау.', 'Әдет қалыптасуы үшін оған нақты уақыт пен орын белгіле. «Кітап оқимын» деудің орнына «кешкі асымнан кейін он минут кітап оқимын» деп жоспарла. Нақты жоспар әрекетті еске түсіруге көмектеседі.'],
+        ['Өзіңе ыңғайлы жүйе құр', 'Әдетті бақылау үшін күнтізбеге белгі қойып немесе шағын дәптер жүргізуге болады. Бір күн ұмытып кетсең, өзіңді кінәлама. Келесі күні қайта жалғастыр. Тұрақтылық мінсіз орындаудан маңызды.', 'Бір уақытта тым көп әдет енгізбе. Алдымен біреуін таңда, ол күн тәртібіңе сіңген соң келесісін қос. Осылайша өзгеріс асықпай, табиғи түрде қалыптасады.'],
+        ['Қорытынды', 'Күнделікті әдеттер — болашақтағы нәтижелердің негізі. Бүгінгі кішкентай қадамың ертең үлкен тәжірибеге айналуы мүмкін. Өзіңе қолайлы бір пайдалы әрекетті таңдап, оны бүгіннен баста.']
+      ]
+    },
+    'Өмір бойы үйрену': {
+      intro: 'Білім алу мектеп немесе университетпен аяқталмайды. Әлем өзгерген сайын жаңа ақпарат, жаңа технология және жаңа дағдылар пайда болады. Үйренуге ашық адам осы өзгерістерді жақсырақ түсініп, өз мүмкіндіктерін кеңейте алады.',
+      sections: [
+        ['Қызығушылықтан баста', 'Жаңа нәрсені үйренудің ең жақсы жолы — өзіңе қызық тақырыпты таңдау. Ол тіл үйрену, тарих, ғылым, бағдарламалау, музыка немесе қолөнер болуы мүмкін. Қызығушылық бар кезде іздену де жеңілдейді.', 'Бір тақырыпты бірнеше дереккөзден қарастыр: кітап оқы, түсіндірме бейне көр, қысқаша жазба жаса. Ақпаратты өз сөзіңмен түсіндіру оны жақсы меңгеруге көмектеседі.'],
+        ['Үйренгеніңді тәжірибеде қолдан', 'Тек оқып қою жеткіліксіз. Жаңа білімді шағын тапсырма арқылы тексер. Мысалы, тіл үйренсең, қысқа мәтін жаз; бағдарламалауды үйренсең, қарапайым жоба құрастыр; тарих оқысаң, оқиғалардың уақыт сызығын жаса.', 'Қателесу — үйрену үдерісінің қалыпты бөлігі. Қате қай жерде түсінбегеніңді көрсетеді. Оны түзетіп, қайта орындау арқылы біліміңді бекітесің.'],
+        ['Қорытынды', 'Күн сайын аз уақыт болса да ізденуге арна. Бір күнде бәрін меңгеру міндет емес. Маңыздысы — сұрақ қою, ақпаратты тексеру және үйренгеніңді өмірде қолдану.']
+      ]
+    },
+    'Идеяны іске асыру': {
+      intro: 'Жақсы идеяның құндылығы оны ойлаумен ғана шектелмейді. Идея нақты әрекетке айналғанда ғана нәтиже береді. Бастау үшін мінсіз жағдайды күтудің қажеті жоқ: алғашқы нұсқа қарапайым болуы мүмкін.',
+      sections: [
+        ['Идеяны нақтыла', 'Алдымен өз ойыңды бір сөйлеммен жаз: не жасағың келеді және ол кімге пайдалы болады? Содан кейін жобаның ең негізгі мақсатын анықта. Мақсат түсінікті болса, артық әрекеттерді қысқарту оңай.', 'Үлкен жобаны шағын міндеттерге бөл. Мысалы, сайт жасағың келсе, алдымен оның бөлімдерін жоспарла, содан соң басты бетін құрастыр, кейін мәтін мен суреттерді орналастыр.'],
+        ['Алғашқы нұсқаны жаса', 'Бірінші нұсқа мінсіз болмауы мүмкін, бұл қалыпты жағдай. Оны өзің тексеріп, сенімді адамнан пікір сұра. Қай жері түсініксіз, қай батырма жұмыс істемейді, қандай ақпарат жетіспейді — осыларды жазып ал.', 'Кері байланысты қабылдағанда жобаның мақсатын ұмытпа. Әр ұсынысты бірден қосудың қажеті жоқ. Пайдалысын таңдап, кезең-кезеңімен жетілдір.'],
+        ['Қорытынды', 'Идеяны іске асырудың ең маңызды бөлігі — бастау және жалғастыру. Кішкентай дайын нәтиже ұзақ жоспардан пайдалырақ. Бүгін бір нақты қадам жаса.']
+      ]
+    },
+    'Кітап оқудың пайдасы': {
+      intro: 'Кітап оқу — жаңа ақпарат алудың ғана емес, ойды жүйелеудің, тіл байлығын арттырудың және қиялды дамытудың да тәсілі. Әр жанр оқырманға әртүрлі тәжірибе береді: көркем шығарма кейіпкерлер әлеміне жетелесе, танымдық кітап жаңа ұғымдарды түсіндіреді.',
+      sections: [
+        ['Сөздік қор мен ойлау', 'Оқыған кезде жаңа сөздер мен сөйлем құрау үлгілерін кездестіресің. Мағынасын контекст арқылы түсінуге тырыс, қажет болса сөздікке қара. Ұнаған тіркестерді жазып алу кейін өз мәтініңді сауатты құрауға көмектеседі.', 'Кітаптағы оқиғалар мен идеялар туралы ойлану себеп пен салдарды салыстыруға үйретеді. Кейіпкердің шешімін талдап, өзіңнің көзқарасыңды қалыптастыра аласың.'],
+        ['Өзіңе лайық кітап таңда', 'Оқуды бастау үшін міндетті түрде қалың кітап таңдау керек емес. Қызығатын тақырыбыңнан баста: шытырман оқиға, ғылым, спорт, тарих немесе өмірбаян. Қысқа әңгімелер мен мақалалар да оқу дағдысын қалыптастырады.', 'Оқығаныңды есте сақтау үшін әр бөлімнен кейін бір-екі сөйлеммен түйін жаз. Кейін сол жазбаға қарап, негізгі ойды тез еске түсіресің.'],
+        ['Қорытынды', 'Күніне бірнеше бет оқудың өзі пайдалы әдет қалыптастырады. Ең бастысы — өзіңе қызық кітапты таңдап, оқудан ләззат алу.']
+      ]
+    },
+    'Уақытты бағалау': {
+      intro: 'Уақытты тиімді пайдалану — әр минутты тапсырмамен толтыру деген сөз емес. Бұл маңызды істерге көңіл бөліп, демалысқа да орын қалдыру. Жоспар күнді реттеуге көмектеседі, бірақ ол икемді болуы керек.',
+      sections: [
+        ['Маңызды істерді анықта', 'Күннің басында бүгін міндетті түрде орындалуы керек екі-үш істі белгіле. Ұсақ тапсырмаларға алаңдап, негізгі жұмысты кейінге қалдырмауға тырыс. Үлкен тапсырманы бірнеше қысқа бөлікке бөлу де көмектеседі.', 'Әр іске шамамен қанша уақыт кететінін есепте. Жоспарға үзіліс пен күтпеген жағдайларға арналған бос уақыт қалдыр. Сонда кесте тым тығыз болмайды.'],
+        ['Демалысты ұмытпа', 'Ми ақпаратты өңдеу үшін тынығуды қажет етеді. Ұзақ жұмыс істегенде қысқа үзіліс жаса, су іш, қозғалып ал. Ұйқы мен демалысты жоспардан алып тастама.', 'Күн соңында не орындалғанын қарап шық. Не жақсы болды, ертең нені басқаша істеуге болады? Осындай қысқа талдау келесі күнді тиімді жоспарлауға көмектеседі.'],
+        ['Қорытынды', 'Уақытты бағалау — өз мүмкіндігіңді түсіну және маңызды нәрселерге басымдық беру. Жоспарыңды өз өмір ырғағыңа бейімде.']
+      ]
+    },
+    'Шабыт қайдан келеді?': {
+      intro: 'Шабыт кейде күтпеген сәтте пайда болады, ал кейде оны ізденіс пен тәжірибе арқылы оятуға болады. Жаңа ойлар айналаға назар аударудан, сұрақ қоюдан және бұрын байқамаған нәрсені көруден туады.',
+      sections: [
+        ['Бақыла және жинақта', 'Көрген қызық дүниелеріңді, ойларыңды немесе сұрақтарыңды шағын дәптерге жаз. Кейін осы жазбалар жаңа жобаға, суретке, әңгімеге немесе зерттеуге негіз болуы мүмкін.', 'Бір тақырыпқа әр қырынан қара. Мысалы, қала көшесін тек ғимараттар ретінде емес, адамдардың тарихы мен күнделікті тіршілігі тұрғысынан бақыла. Әртүрлі көзқарас жаңа байланыстарды байқауға көмектеседі.'],
+        ['Тәжірибе жасап көр', 'Шабытты күтумен шектелме. Он минут сурет сал, қысқа мәтін жаз, жаңа әуен тыңда немесе бұрын істемеген тапсырманы орында. Нәтиже бірден керемет болмауы мүмкін, бірақ тәжірибе ойды қозғалысқа келтіреді.', 'Басқа адамдардың еңбегін зерттеу де пайдалы. Олардың жұмысын көшірмей, қандай тәсіл қолданғанын түсінуге тырыс. Содан кейін өз идеяңды қалыптастыр.'],
+        ['Қорытынды', 'Шабыт — тек кездейсоқ сезім емес, ізденіске ашық болудың нәтижесі. Байқа, жазып ал, тәжірибе жаса және өз ойыңды дамытуға уақыт бөл.']
+      ]
+    }
+  };
+  const articleModal = document.getElementById('article-modal');
+  function openArticle(card){
+    const title = card.dataset.title || card.querySelector('h3')?.textContent?.trim() || 'JARYQ мақаласы';
+    const category = card.dataset.category || 'JARYQ';
+    const data = articleTexts[title];
+    if(!data) return;
+    document.getElementById('article-modal-title').textContent = title;
+    document.getElementById('article-modal-category').textContent = category;
+    document.getElementById('article-modal-meta').textContent = (card.querySelector('.meta')?.textContent || 'JARYQ журналы') + ' · Толық мақала';
+    const content = document.getElementById('article-modal-content');
+    content.replaceChildren();
+    const intro = document.createElement('p'); intro.textContent = data.intro; content.append(intro);
+    data.sections.forEach(([heading,...paragraphs])=>{
+      const h = document.createElement('h3'); h.textContent = heading; content.append(h);
+      paragraphs.forEach(paragraph=>{const p=document.createElement('p');p.textContent=paragraph;content.append(p);});
+    });
+    articleModal.classList.add('open'); articleModal.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+    document.querySelector('#article-modal .modal-close').focus();
+  }
+  document.getElementById('grid').addEventListener('click',event=>{
+    const card=event.target.closest('.article');
+    if(card && (event.target.closest('.article-open-btn') || event.target.closest('.thumb') || event.target.closest('.article-body') || event.target===card)) openArticle(card);
+  });
+  function closeModal(id){
+    const modal=document.getElementById(id);
+    if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+    if(!document.querySelector('.modal-backdrop.open')) document.body.style.overflow='';
+  }
+  document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop=>backdrop.addEventListener('click',event=>{if(event.target===backdrop)closeModal(backdrop.id);}));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'){const opened=document.querySelector('.modal-backdrop.open');if(opened)closeModal(opened.id);}});
+
+  // GitHub Pages-та HTTPS арқылы ашылғанда сайтты телефонға орнатуға және офлайн ашуға дайындау.
+  let installPrompt=null;
+  const installButton=document.getElementById('install-app');
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.style.display='inline-block';});
+  installButton.addEventListener('click',async()=>{
+    if(!installPrompt){alert('Орнату үшін браузер мәзірінен «Қолданбаны орнату» немесе «Басты экранға қосу» тармағын таңда.');return;}
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt=null; installButton.style.display='none';
+  });
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.log('Офлайн режим іске қосылмады:',error)));
+  }
+
+</script>
+</body>
+</html>
